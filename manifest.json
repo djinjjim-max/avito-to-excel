@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Авито → Excel",
+  "version": "1.1",
+  "description": "Экспортируй свои объявления и заказы с Авито прямо в Excel одним кликом",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.avito.ru/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Авито → Excel",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.avito.ru/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

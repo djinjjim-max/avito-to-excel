@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      width: 340px;
+      background: #f0f4f8;
+      color: #1a1a2e;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1F3864 0%, #2E75B6 100%);
+      color: white;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header .icon { font-size: 22px; }
+    .header h1 { font-size: 15px; font-weight: bold; line-height: 1.2; }
+    .header p  { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+    .section {
+      background: white;
+      margin: 10px 10px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .section-title {
+      background: #2E75B6;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 7px 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .section-body { padding: 10px 12px; }
+
+    .page-info {
+      font-size: 11px;
+      color: #555;
+      margin-bottom: 10px;
+      padding: 6px 8px;
+      background: #f7faff;
+      border-radius: 5px;
+      border-left: 3px solid #2E75B6;
+    }
+    .page-info .url { color: #2E75B6; font-weight: bold; }
+
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+      margin-bottom: 7px;
+    }
+    .btn:last-child { margin-bottom: 0; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-primary   { background: #1F3864; color: white; }
+    .btn-secondary { background: #2E75B6; color: white; }
+    .btn-green     { background: #375623; color: white; }
+    .btn-orange    { background: #C55A11; color: white; }
+
+    .status-box {
+      margin: 10px 10px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+    .status-box.info    { background: #DEEBF7; border-left: 3px solid #2E75B6; color: #1F3864; display: block; }
+    .status-box.success { background: #E2EFDA; border-left: 3px solid #375623; color: #375623; display: block; }
+    .status-box.error   { background: #FCE4D6; border-left: 3px solid #C55A11; color: #7F3F00; display: block; }
+    .status-box.loading { background: #FFF2CC; border-left: 3px solid #C55A11; color: #7F3F00; display: block; }
+
+    .tip {
+      margin: 10px 10px 10px;
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { height: 1px; background: #eee; margin: 8px 0; }
+
+    .nav-hint {
+      margin: 10px 10px 0;
+      background: white;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .nav-hint h3 { font-size: 12px; color: #1F3864; margin-bottom: 6px; }
+    .nav-hint a {
+      display: block;
+      font-size: 11px;
+      color: #2E75B6;
+      text-decoration: none;
+      padding: 3px 0;
+    }
+    .nav-hint a:hover { text-decoration: underline; }
+
+    footer {
+      text-align: center;
+      font-size: 10px;
+      color: #aaa;
+      padding: 10px;
+    }
+
+    #debugOutput {
+      display: none;
+      margin: 10px;
+      padding: 8px;
+      background: #1a1a2e;
+      color: #0f0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 9px;
+      max-height: 300px;
+      overflow: auto;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="icon">📊</div>
+    <div>
+      <h1>Авито → Excel</h1>
+      <p>Экспорт объявлений и заказов</p>
+    </div>
+  </div>
+
+  <!-- Текущая страница -->
+  <div class="section">
+    <div class="section-title">📍 Текущая страница</div>
+    <div class="section-body">
+      <div class="page-info" id="pageInfo">Определяю страницу...</div>
+
+      <!-- Кнопки -->
+      <button class="btn btn-primary" id="btnScrapeListings">
+        <span>📋</span><span>Собрать все объявления</span>
+      </button>
+      <button class="btn btn-secondary" id="btnScrapeOrders">
+        <span>📦</span><span>Собрать заказы</span>
+      </button>
+      <div class="divider"></div>
+      <button class="btn btn-green" id="btnDownload" disabled>
+        <span>⬇️</span><span id="btnDownloadText">Скачать Excel (CSV)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Статус -->
+  <div class="status-box" id="statusBox"></div>
+
+  <!-- Подсказки по навигации -->
+  <div class="nav-hint" id="navHint">
+    <h3>🗺️ Быстрые ссылки:</h3>
+    <a href="#" id="linkListings">📋 Мои объявления</a>
+    <a href="#" id="linkOrders">📦 Мои заказы</a>
+    <a href="#" id="linkProfile">👤 Мой профиль</a>
+    <div class="divider"></div>
+    <button class="btn btn-orange" id="btnDebugDOM" style="font-size:11px;padding:5px 8px;">
+      <span>🔍</span><span>Инспектор DOM (отладка)</span>
+    </button>
+  </div>
+
+  <pre id="debugOutput"></pre>
+
+  <div class="tip" id="tipText">
+    Перейди на страницу объявлений и нажми «Собрать»
+  </div>
+
+  <footer>Авито → Excel v1.1</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
